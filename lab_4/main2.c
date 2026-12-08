@@ -10,7 +10,6 @@ typedef struct {
     convert_fn convert;
 } library_t;
 
-/* Загрузить библиотеку по пути и найти в ней функции контракта. 0 - успех. */
 static int load_library(const char *path, library_t *lib){
     lib->handle = dlopen(path, RTLD_NOW);
 
@@ -19,7 +18,7 @@ static int load_library(const char *path, library_t *lib){
         return -1;
     }
 
-    dlerror();      /* сбросить старую ошибку */
+    dlerror();      
     *(void **)(&lib->cos_derivative) = dlsym(lib->handle, "cos_derivative");
 
     if (lib->cos_derivative == NULL){
@@ -82,7 +81,6 @@ int main(int argc, char **argv){
             int next = 1 - current;
             library_t new_lib;
 
-            /* Сначала грузим новую: при ошибке продолжаем работать со старой. */
             if (load_library(paths[next], &new_lib) == -1){
                 printf("Не удалось переключиться, остаётся реализация №%d.\n", current + 1);
                 continue;
